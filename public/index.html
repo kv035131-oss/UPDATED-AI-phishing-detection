@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phishing Shield AI — Intelligent Phishing Detection</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Glowing Orbs -->
+  <div class="glow-orb orb-primary"></div>
+  <div class="glow-orb orb-secondary"></div>
+  <div class="glow-orb orb-tertiary"></div>
+
+  <div class="app-container">
+    
+    <!-- Navbar Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-shield">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span class="logo-pulse"></span>
+        </div>
+        <h1>Phishing Shield <span class="accent-text">AI</span></h1>
+      </div>
+      <nav class="nav-tabs">
+        <button class="tab-btn active" id="tab-scan" onclick="switchTab('scan')">
+          <i class="fa-solid fa-envelope-open-text"></i> Email Scanner
+        </button>
+        <button class="tab-btn" id="tab-train" onclick="switchTab('train')">
+          <i class="fa-solid fa-brain"></i> Model Training
+        </button>
+      </nav>
+      <div class="api-status">
+        <span class="status-indicator online" id="health-indicator"></span>
+        <span class="status-text" id="health-text">API Online</span>
+      </div>
+    </header>
+
+    <!-- Main Content Panels -->
+    <main class="app-main">
+      
+      <!-- SCANNER PANEL -->
+      <section class="panel-section active" id="panel-scan">
+        <div class="grid-layout">
+          <!-- Input Side -->
+          <div class="glass-card input-card">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-keyboard"></i> Input Email Body</h2>
+              <p>Paste the full text of the email or message below. Our AI will analyze the text patterns and extract embedded URLs.</p>
+            </div>
+            
+            <div class="textarea-wrapper">
+              <textarea id="email-body-input" placeholder="Paste email content here... (e.g. 'Congratulations! You won a $1000 prize. Click here to claim: http://malicious-site.com')"></textarea>
+              <div class="character-counter"><span id="char-count">0</span> characters</div>
+            </div>
+
+            <div class="card-actions">
+              <button class="btn btn-secondary" onclick="clearInput()">
+                <i class="fa-solid fa-trash-can"></i> Clear
+              </button>
+              <button class="btn btn-primary" id="btn-scan" onclick="performScan()">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Email
+              </button>
+            </div>
+          </div>
+
+          <!-- Output Side (Results) -->
+          <div class="glass-card result-card placeholder-state" id="result-container">
+            <!-- Default Placeholder State -->
+            <div class="result-placeholder" id="res-placeholder">
+              <div class="radar-scan">
+                <i class="fa-solid fa-radar fa-spin-slow"></i>
+              </div>
+              <h3>Awaiting Input</h3>
+              <p>Paste an email and click "Analyze Email" to perform real-time AI security scans.</p>
+            </div>
+
+            <!-- Loading State -->
+            <div class="result-loading hidden" id="res-loading">
+              <div class="spinner">
+                <div class="double-bounce1"></div>
+                <div class="double-bounce2"></div>
+              </div>
+              <h3>Analyzing Contents</h3>
+              <p>Running NLP classification & scanning URL targets...</p>
+            </div>
+
+            <!-- Analysis Success Result State -->
+            <div class="result-success hidden" id="res-success">
+              <div class="result-header">
+                <h3>Analysis Verdict</h3>
+                <div id="verdict-badge" class="verdict-badge phishing">
+                  <i class="fa-solid fa-circle-exclamation"></i> PHISHING
+                </div>
+              </div>
+
+              <!-- Verdict Hero Gauge -->
+              <div class="verdict-hero">
+                <div class="verdict-gauge" id="verdict-gauge">
+                  <div class="gauge-center">
+                    <span class="gauge-value" id="gauge-label">HIGH RISK</span>
+                  </div>
+                </div>
+                <p class="verdict-summary" id="verdict-desc">This email contains linguistic indicators and links characteristic of phishing campaigns.</p>
+              </div>
+
+              <!-- Analysis Details -->
+              <div class="analysis-details">
+                <h4><i class="fa-solid fa-chart-bar"></i> Extracted Metrics</h4>
+                
+                <div class="metrics-grid">
+                  <div class="metric-tile">
+                    <span class="tile-label">URLs Found</span>
+                    <span class="tile-value" id="metric-urls-count">0</span>
+                  </div>
+                  <div class="metric-tile">
+                    <span class="tile-label">Avg Domain Len</span>
+                    <span class="tile-value" id="metric-domain-len">0</span>
+                  </div>
+                  <div class="metric-tile">
+                    <span class="tile-label">NLP Risk Level</span>
+                    <span class="tile-value" id="metric-nlp-risk">N/A</span>
+                  </div>
+                </div>
+
+                <!-- URLs Scanned -->
+                <div class="urls-list-section hidden" id="urls-list-section">
+                  <h4><i class="fa-solid fa-link"></i> Scanned URL Targets</h4>
+                  <div class="urls-list" id="urls-list-container">
+                    <!-- URL Item -->
+                  </div>
+                </div>
+
+                <!-- Cleaned Text View -->
+                <div class="cleaned-text-section">
+                  <h4><i class="fa-solid fa-wand-magic"></i> Cleaned Text Tokens</h4>
+                  <div class="cleaned-text-box" id="cleaned-text-container">
+                    No tokens generated.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODEL TRAINING PANEL -->
+      <section class="panel-section" id="panel-train">
+        <div class="training-layout">
+          <div class="glass-card training-card">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-microchip"></i> Ephemeral Model Training</h2>
+              <p>You can retrain the Naive Bayes model on a custom dataset. Upload a CSV file containing your labeled training data.</p>
+            </div>
+
+            <div class="info-alert">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <div>
+                <strong>Serverless Deployment Note</strong>
+                <p>Since the backend runs inside Vercel serverless containers, retrained models are stored ephemerally in container memory. They do not permanently overwrite the repository's base model.</p>
+              </div>
+            </div>
+
+            <!-- Upload Drag-and-Drop Area -->
+            <div class="upload-dropzone" id="dropzone" onclick="triggerFileInput()">
+              <input type="file" id="csv-file-input" accept=".csv" class="hidden" onchange="handleFileSelect(event)">
+              <div class="dropzone-content">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <h3>Drag & Drop CSV File</h3>
+                <p>or click to browse your computer</p>
+                <div class="file-spec">Required columns: <span>email_body</span> and <span>label</span> (0 for safe, 1 for phishing)</div>
+              </div>
+              <div class="selected-file-info hidden" id="file-info-container">
+                <i class="fa-solid fa-file-csv"></i>
+                <span class="file-name" id="selected-file-name">dataset.csv</span>
+                <span class="file-size" id="selected-file-size">14 KB</span>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button class="btn btn-secondary" onclick="resetTrainingForm()">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+              </button>
+              <button class="btn btn-primary" id="btn-train" onclick="startTraining()" disabled>
+                <i class="fa-solid fa-brain"></i> Retrain Model
+              </button>
+            </div>
+
+            <!-- Training Progress / Success Notification -->
+            <div class="training-feedback hidden" id="train-feedback">
+              <div class="feedback-spinner" id="train-spinner">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+              </div>
+              <div class="feedback-success-icon hidden" id="train-success-icon">
+                <i class="fa-solid fa-circle-check"></i>
+              </div>
+              <div class="feedback-text" id="train-feedback-text">
+                Training model in background...
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 Phishing Shield AI. Designed for high-performance classification.</p>
+      <div class="footer-links">
+        <a href="https://github.com/kv035131-oss/AI-Phishing-detection" target="_blank"><i class="fa-brands fa-github"></i> Repository</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
